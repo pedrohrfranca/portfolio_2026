@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study — Grupo Hiper Saúde</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6666FF;
+            --bg: #0A0A0F;
+            --text: #E8E8ED;
+            --text-dim: #9999A8;
+            --accent: #FF6666;
+            --card-bg: #131318;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 8px;
+            height: 8px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            opacity: 0;
+        }
+
+        .cursor-follower {
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(102, 102, 255, 0.3);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        body:hover .cursor,
+        body:hover .cursor-follower {
+            opacity: 1;
+        }
+
+        /* Animated Background Grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(102, 102, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 102, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.4;
+            animation: gridMove 40s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Noise Texture */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header Navigation */
+        header {
+            padding: 3rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        .back-link {
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .back-link::before {
+            content: '←';
+            font-size: 1.25rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 3rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0 6rem;
+            position: relative;
+        }
+
+        .hero-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+        }
+
+        .hero-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            max-width: 800px;
+            color: var(--text-dim);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+        }
+
+        .hero-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.8s forwards;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 3rem 0;
+            border-top: 1px solid rgba(102, 102, 255, 0.2);
+            border-bottom: 1px solid rgba(102, 102, 255, 0.2);
+            margin: 4rem 0;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 1s forwards;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: rgba(102, 102, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .metric-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 5rem 0;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+
+        .content-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 2rem;
+            color: var(--text);
+        }
+
+        .section-number {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-content {
+            font-size: 1.125rem;
+            line-height: 1.9;
+            color: var(--text-dim);
+            max-width: 900px;
+        }
+
+        .section-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight-text {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin: 3rem 0;
+        }
+
+        /* Challenge & Solution Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .info-card {
+            background: var(--card-bg);
+            border-left: 3px solid var(--primary);
+            padding: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            background: rgba(102, 102, 255, 0.05);
+            border-left-width: 5px;
+        }
+
+        .info-card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .info-card-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        /* Strategy List */
+        .strategy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .strategy-item {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .strategy-item:hover {
+            border-color: rgba(102, 102, 255, 0.3);
+        }
+
+        .strategy-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            opacity: 0.5;
+            min-width: 60px;
+        }
+
+        .strategy-content h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .strategy-content p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .result-item {
+            padding: 2.5rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-8px);
+            border-color: rgba(102, 102, 255, 0.3);
+        }
+
+        .result-stat {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .result-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .result-description {
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+        }
+
+        /* Timeline */
+        .project-timeline {
+            margin: 3rem 0;
+            padding-left: 2rem;
+            border-left: 2px solid rgba(102, 102, 255, 0.2);
+        }
+
+        .timeline-item {
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+        }
+
+        .timeline-phase {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .timeline-description {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+        }
+
+        /* Tools & Tech */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .tool-item {
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            text-align: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .tool-item:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Key Learnings */
+        .learnings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .learning-item {
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        .learning-item::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(102, 102, 255, 0.2);
+            margin-top: 6rem;
+        }
+
+        .cta-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+        }
+
+        .cta-description {
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-size: 0.875rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg);
+            margin-right: 1rem;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(102, 102, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(102, 102, 255, 0.05);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(102, 102, 255, 0.1);
+            padding: 4rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-link {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 2rem;
+            }
+
+            .hero-meta {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .key-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cursor,
+            .cursor-follower {
+                display: none;
+            }
+
+            body {
+                cursor: auto;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 0.5rem 0 !important;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    <div class="bg-grid"></div>
+    <div class="noise"></div>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-link">Voltar ao Portfólio</a>
+            <nav>
+                <a href="#overview">Overview</a>
+                <a href="#strategy">Estratégia</a>
+                <a href="#results">Resultados</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Hero Section -->
+            <section class="hero" id="overview">
+                <div class="hero-label">Case Study — Project 03</div>
+                
+                <h1 class="hero-title">Grupo Hiper Saúde</h1>
+                
+                <p class="hero-subtitle">
+                    Growth e performance para rede com +1.000 farmácias 
+                    independentes, estruturando estratégias de aquisição, retenção e crescimento 
+                    orientadas por dados e criatividade em modelo B2B2C complexo.
+                </p>
+
+                <div class="hero-meta">
+                    <div class="meta-item">
+                        <div class="meta-label">Cliente</div>
+                        <div class="meta-value">Grupo Hiper Saúde</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Setor</div>
+                        <div class="meta-value">Varejo Farmacêutico / Saúde</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Período</div>
+                        <div class="meta-value">Atualmente</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Papel</div>
+                        <div class="meta-value">Growth & Performance Specialist</div>
+                    </div>
+                </div>
+
+                <div class="key-metrics">
+                    <div class="metric-card">
+                        <div class="metric-value">1000+</div>
+                        <div class="metric-label">Farmácias independentes na rede</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">2.8 B</div>
+                        <div class="metric-label">De faturamento anual</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Multi</div>
+                        <div class="metric-label">Canais de aquisição integrados</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Nacional</div>
+                        <div class="metric-label">Abrangência geográfica</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Context Section -->
+            <section class="content-section">
+                <div class="section-number">01 — Contexto</div>
+                <h2 class="section-title">O Desafio</h2>
+                
+                <div class="section-content">
+                    <p>
+                        O Grupo Hiper Saúde enfrentava um desafio crítico: <span class="highlight-text">como 
+                        escalar a aquisição de novos clientes</span> para uma rede de mais de 1.000 farmácias 
+                        independentes espalhadas por todo o Brasil. Não havia uma estratégia unificada de marketing e aquisição que gerasse fluxo 
+                        constante e previsível de novos clientes.
+                    </p>
+                    <p>
+                        O mercado farmacêutico é altamente competitivo, dominado por grandes redes com budgets 
+                        robustos de marketing. A missão era <span class="highlight-text">criar uma máquina de 
+                        aquisição escalável</span> que competisse com essas redes, aproveitando a capilaridade 
+                        nacional do grupo enquanto respeitava a autonomia local de cada farmácia. 
+                    </p>
+                    <p>
+                        Além disso, havia um desafio de <span class="highlight-text">transformação de narrativa</span>: 
+                        as farmácias independentes eram vistas como "pequenas", "tradicionais", "limitadas" — em contraste 
+                        com grandes redes modernas. O desafio adicional estava em transformar essa percepção através 
+                        de campanhas criativas e estratégicas que posicionassem o Grupo como inovador e parceiro confiável 
+                        em saúde e bem-estar, não apenas como um distribuidor de medicamentos.
+                    </p>
+                </div>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h3 class="info-card-title">Principais Desafios</h3>
+                        <div class="info-card-content">
+                            <p>• <strong>Percepção de marca</strong> — farmácias independentes vistas como "pequenas" vs. grandes redes</p>
+                            <p>• Falta de aquisição estruturada de clientes em escala nacional</p>
+                            <p>• Modelo B2B2C com dupla camada de clientes para engajar</p>
+                            <p>• Mercado farmacêutico altamente competitivo e concentrado</p>
+                            <p>• Necessidade de transformar narrativa sem perder autenticidade local</p>
+                            <p>• Budget limitado para competir com grandes redes nacionais</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3 class="info-card-title">Oportunidades Identificadas</h3>
+                        <div class="info-card-content">
+                            <p>• <strong>Campanhas estratégicas perenes</strong> (Janeiro da Virada, Black November, etc.) para transformar narrativa</p>
+                            <p>• Máquina de aquisição em escala nacional através de paid media coordenado</p>
+                            <p>• Posicionamento como "farmácia inovadora, humanizada e confiável" vs. "grande rede impessoal"</p>
+                            <p>• Integração online-offline para drive-to-store em campanhas temáticas</p>
+                            <p>• Data analytics para decisões estratégicas e personalizações regionais</p>
+                            <p>• Criatividade e agilidade como diferencial competitivo vs. grandes redes</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Strategy Section -->
+            <section class="content-section" id="strategy">
+                <div class="section-number">02 — Estratégia</div>
+                <h2 class="section-title">Abordagem & Execução</h2>
+                
+                <div class="section-content">
+                    <p>
+                        O Grupo Hiper Saúde me contratou com um objetivo claro: <span class="highlight-text">
+                        estruturar e acelerar a aquisição de novos clientes</span> em escala nacional através 
+                        de campanhas estratégicas que transformassem a narrativa do grupo. A missão não era apenas 
+                        atrair clientes, mas <span class="highlight-text">reposicionar as farmácias independentes</span> 
+                        como inovadoras, confiáveis e humanizadas — em contraste com grandes redes vistas como impessoais.
+                    </p>
+                    <p>
+                        A estratégia foi construída com foco em <span class="highlight-text">campanhas temáticas 
+                        de impacto</span> integradas com performance marketing escalável. Cada campanha não era apenas 
+                        uma ação promocional, mas uma oportunidade de transformar como os brasileiros veem as farmácias 
+                        independentes e seu papel na saúde e bem-estar das comunidades.
+                    </p>
+                </div>
+
+                <div class="strategy-list">
+                    <div class="strategy-item">
+                        <div class="strategy-number">01</div>
+                        <div class="strategy-content">
+                            <h4>Máquina de Aquisição Multi-Canal</h4>
+                            <p>
+                                Estruturação completa de estratégia de aquisição paid media em escala nacional. 
+                                Desenvolvimento de campanhas integradas Google Ads (Search, Display, Performance Max) 
+                                e Meta Ads (Facebook/Instagram) com segmentação geográfica inteligente para direcionar 
+                                tráfego qualificado para as unidades mais próximas de cada usuário. Implementação de 
+                                estratégias de retargeting multi-plataforma para maximizar conversão de visitantes 
+                                em clientes. Criação de framework de creative testing para identificar mensagens e 
+                                criativos com melhor performance em diferentes regiões e perfis de público.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">02</div>
+                        <div class="strategy-content">
+                            <h4>Conversão & Otimização de Funil</h4>
+                            <p>
+                                Mapeamento e otimização de toda jornada de aquisição, desde primeiro contato até 
+                                conversão em cliente. Criação de landing pages de alta conversão para campanhas 
+                                paid media, otimização de formulários e CTAs, implementação de chat para atendimento 
+                                imediato e redução de fricção em pontos críticos do funil. Testes A/B contínuos em 
+                                páginas, mensagens e ofertas para maximizar taxa de conversão e reduzir CAC.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">03</div>
+                        <div class="strategy-content">
+                            <h4>Tracking, Analytics & Otimização</h4>
+                            <p>
+                                Implementação de infraestrutura robusta de tracking e analytics para medir com 
+                                precisão custo de aquisição, fontes de tráfego mais eficientes e ROI de cada canal. 
+                                Criação de dashboards de performance em tempo real para tomada de decisão ágil, 
+                                setup de eventos customizados para rastrear micro-conversões e construção de modelos 
+                                de attribution para entender jornadas complexas de compra. Otimização contínua baseada 
+                                em dados concretos para escalar canais vencedores e pausar investimentos ineficientes.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">04</div>
+                        <div class="strategy-content">
+                            <h4>Campanhas Estratégicas de Transformação</h4>
+                            <p>
+                                Desenvolvimento de campanhas temáticas perenes e sazonais para transformar a 
+                                narrativa das farmácias independentes. A campanha <span class="highlight-text">
+                                "Janeiro da Virada"</span> foi o marco inicial, uma estratégia integrada que 
+                                posicionava as farmácias do Grupo Hiper Saúde como parceiras na transformação 
+                                de vida dos brasileiros no novo ano. Combinava presença em múltiplos canais, ofertas estratégicas, conteúdo inspirador 
+                                sobre bem-estar e resolução de ano novo. <br>Resultado: aumento significativo de tráfego 
+                                para unidades, aquisição em massa de novos clientes e reposicionamento da marca 
+                                no mercado como aliada em jornadas de saúde e bem-estar, não apenas como farmácia.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- Tools & Tech -->
+            <section class="content-section">
+                <div class="section-number">03 — Ferramentas</div>
+                <h2 class="section-title">Stacks Usadas no Projeto</h2>
+                
+                <div class="section-content">
+                    <p>
+                        Plataformas e tecnologias utilizadas para execução e análise estratégica.
+                    </p>
+                </div>
+
+                <div class="tools-grid">
+                    <div class="tool-item">Google Ads</div>
+                    <div class="tool-item">Meta Ads</div>
+                    <div class="tool-item">Google Analytics 4</div>
+                    <div class="tool-item">GTM</div>
+                    <div class="tool-item">Power BI</div>
+                    <div class="tool-item">SEMrush</div>
+                    <div class="tool-item">Clarity</div>
+                    <div class="tool-item">Hotjar</div>
+                    <div class="tool-item">Nectar CRM</div>
+                    <div class="tool-item">Canva</div>
+                </div>
+            </section>
+
+
+            <!-- Results Section -->
+            <section class="content-section" id="results">
+                <div class="section-number">04 — Impacto</div>
+                <h2 class="section-title">Valor Entregue</h2>
+                
+                <div class="section-content">
+                    <p>
+                        O trabalho consultivo contínuo gera <span class="highlight-text">impacto estratégico</span> 
+                        em múltiplas dimensões do negócio, desde aquisição até retenção de clientes.
+                    </p>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-stat">1000+</div>
+                        <div class="result-label">Unidades</div>
+                        <div class="result-description">
+                            Farmácias beneficiadas pelas estratégias de growth e brand awareness
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Nacional</div>
+                        <div class="result-label">Alcance</div>
+                        <div class="result-description">
+                            Estratégia implementada em escala nacional com adaptações regionais
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Multi</div>
+                        <div class="result-label">Canais</div>
+                        <div class="result-description">
+                            Estratégia integrada em múltiplos canais de aquisição e retenção
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">↑ 300%</div>
+                        <div class="result-label">Crescimento</div>
+                        <div class="result-description">
+                            Crescimento no número de novos clientes adquiridos mês
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Data</div>
+                        <div class="result-label">Driven</div>
+                        <div class="result-description">
+                            Decisões estratégicas fundamentadas em análise robusta de dados
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Processos</div>
+                        <div class="result-label">Estruturados</div>
+                        <div class="result-description">
+                            Melhoria de processos internos para growth e performance escalável
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Learnings -->
+            <section class="content-section">
+                <div class="section-number">05 — Aprendizados</div>
+                <h2 class="section-title">Key Learnings</h2>
+                
+                <div class="section-content">
+                    <p>
+                        Principais insights de trabalhar com modelo B2B2C em escala nacional.
+                    </p>
+                </div>
+
+                <div class="learnings-list">
+                    <div class="learning-item">
+                        <strong>Campanhas estratégicas transformam narrativas.</strong> "Janeiro da Virada" não era 
+                        apenas uma promoção, era uma declaração: farmácias independentes são parceiras em transformação 
+                        de vida. Campanhas temáticas bem executadas geram impacto emocional que performance marketing 
+                        sozinho nunca consegue. Combinação de criatividade + dados = aquisição em massa.
+                    </div>
+                    <div class="learning-item">
+                        Em modelos B2B2C, campanhas geram valor duplo: atraem consumidores finais (B2C) enquanto demonstram 
+                        ROI tangível para franqueados (B2B). Cada campanha bem-sucedida prova que a estratégia nacional do Grupo 
+                        traz clientes reais para as lojas independentes.
+                    </div>
+                    <div class="learning-item">
+                        Escala nacional com execução criativa é possível quando há framework claro. Campanhas temáticas 
+                        fornecem direcionamento estratégico que permite às 1.000+ farmácias da rede executar com coerência 
+                        mantendo autonomia local na adaptação.
+                    </div>
+                    <div class="learning-item">
+                        Dados são o diferencial competitivo em redes grandes. Analytics estruturado permite identificar 
+                        padrões, otimizar investimentos e tomar decisões estratégicas com confiança em ambiente complexo.
+                    </div>
+                    <div class="learning-item">
+                        Reposicionamento de marca via campanhas funciona quando há consistência e integração. Online + offline, 
+                        paid + organic, loja física + atendimento, tudo contando a mesma história de transformação.
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="cta-section">
+                <h2 class="cta-title">Quer transformar marketing em <br>previsibilidade de receita?</h2>
+                <p class="cta-description">
+                    Vamos estruturar sua operação de growth com dados, processos e foco em resultado.
+                </p>
+                <div>
+                    <a href="https://wa.me/5511994077946" class="btn btn-primary">Iniciar Conversa</a>
+                    <a href="index.html" class="btn btn-secondary">Ver Outros Cases</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-text">
+                    © 2026 Pedro França. Todos os direitos reservados.
+                </div>
+                <div class="footer-links">
+                    <a href="index.html" class="footer-link">Voltar ao Portfólio</a>
+                    <a href="#overview" class="footer-link">Overview</a>
+                    <a href="#strategy" class="footer-link">Estratégia</a>
+                    <a href="#results" class="footer-link">Resultados</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+
+        let mouseX = 0, mouseY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+        });
+
+        function animateFollower() {
+            const distX = mouseX - followerX;
+            const distY = mouseY - followerY;
+            
+            followerX += distX * 0.1;
+            followerY += distY * 0.1;
+            
+            follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px)`;
+            
+            requestAnimationFrame(animateFollower);
+        }
+
+        animateFollower();
+
+        // Hover effects for interactive elements
+        const interactiveElements = document.querySelectorAll('.btn, a, .metric-card, .info-card, .strategy-item, .result-item, .tool-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(1.5)`;
+                follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px) scale(1.5)`;
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(1)`;
+                follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px) scale(1)`;
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Scroll reveal animations
+        const contentSections = document.querySelectorAll('.content-section');
+
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            
+            contentSections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const revealPoint = 100;
+                
+                if (sectionTop < windowHeight - revealPoint) {
+                    section.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial check
+
+        // Update active nav on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.style.color = '';
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.style.color = 'var(--primary)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
