@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study — CMF Energia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6666FF;
+            --bg: #0A0A0F;
+            --text: #E8E8ED;
+            --text-dim: #9999A8;
+            --accent: #FF6666;
+            --card-bg: #131318;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 8px;
+            height: 8px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            opacity: 0;
+        }
+
+        .cursor-follower {
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(102, 102, 255, 0.3);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        body:hover .cursor,
+        body:hover .cursor-follower {
+            opacity: 1;
+        }
+
+        /* Animated Background Grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(102, 102, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 102, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.4;
+            animation: gridMove 40s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Noise Texture */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulance type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header Navigation */
+        header {
+            padding: 3rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        .back-link {
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .back-link::before {
+            content: '←';
+            font-size: 1.25rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 3rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0 6rem;
+            position: relative;
+        }
+
+        .hero-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+        }
+
+        .hero-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            max-width: 800px;
+            color: var(--text-dim);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+        }
+
+        .hero-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.8s forwards;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 3rem 0;
+            border-top: 1px solid rgba(102, 102, 255, 0.2);
+            border-bottom: 1px solid rgba(102, 102, 255, 0.2);
+            margin: 4rem 0;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 1s forwards;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: rgba(102, 102, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .metric-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3rem;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 5rem 0;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+
+        .content-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 2rem;
+            color: var(--text);
+        }
+
+        .section-number {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-content {
+            font-size: 1.125rem;
+            line-height: 1.9;
+            color: var(--text-dim);
+            max-width: 900px;
+        }
+
+        .section-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight-text {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin: 3rem 0;
+        }
+
+        /* Challenge & Solution Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .info-card {
+            background: var(--card-bg);
+            border-left: 3px solid var(--primary);
+            padding: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            background: rgba(102, 102, 255, 0.05);
+            border-left-width: 5px;
+        }
+
+        .info-card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .info-card-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        /* Strategy List */
+        .strategy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .strategy-item {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .strategy-item:hover {
+            border-color: rgba(102, 102, 255, 0.3);
+        }
+
+        .strategy-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            opacity: 0.5;
+            min-width: 60px;
+        }
+
+        .strategy-content h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .strategy-content p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .result-item {
+            padding: 2.5rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-8px);
+            border-color: rgba(102, 102, 255, 0.3);
+        }
+
+        .result-stat {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .result-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .result-description {
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+        }
+
+        /* Timeline */
+        .project-timeline {
+            margin: 3rem 0;
+            padding-left: 2rem;
+            border-left: 2px solid rgba(102, 102, 255, 0.2);
+        }
+
+        .timeline-item {
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+        }
+
+        .timeline-phase {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .timeline-description {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+        }
+
+        /* Tools & Tech */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .tool-item {
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(102, 102, 255, 0.1);
+            text-align: center;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .tool-item:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Key Learnings */
+        .learnings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .learning-item {
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        .learning-item::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(102, 102, 255, 0.2);
+            margin-top: 6rem;
+        }
+
+        .cta-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+        }
+
+        .cta-description {
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-size: 0.875rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg);
+            margin-right: 1rem;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(102, 102, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: rgba(102, 102, 255, 0.05);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(102, 102, 255, 0.1);
+            padding: 4rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-link {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 2rem;
+            }
+
+            .hero-meta {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .key-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cursor,
+            .cursor-follower {
+                display: none;
+            }
+
+            body {
+                cursor: auto;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 0.5rem 0 !important;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 2rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    <div class="bg-grid"></div>
+    <div class="noise"></div>
+
+    <div class="container">
+        <header>
+            <a href="#" class="back-link">Voltar ao Portfólio</a>
+            <nav>
+                <a href="#overview">Overview</a>
+                <a href="#strategy">Estratégia</a>
+                <a href="#results">Resultados</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Hero Section -->
+            <section class="hero" id="overview">
+                <div class="hero-label">Case — Project 05</div>
+                
+                <h1 class="hero-title">CMF Energia</h1>
+                
+                <p class="hero-subtitle">
+                    Parceria de longo prazo desenvolvendo estratégia comercial e presença digital 
+                    para consultoria B2B em mercado livre de energia. Mais de 5 anos construindo 
+                    marca, gerando leads qualificados e contribuindo para mais de R$100 milhões 
+                    em economia gerada para clientes empresariais.
+                </p>
+
+                <div class="hero-meta">
+                    <div class="meta-item">
+                        <div class="meta-label">Cliente</div>
+                        <div class="meta-value">CMF Energia</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Setor</div>
+                        <div class="meta-value">B2B / Consultoria em Energia</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Período</div>
+                        <div class="meta-value">2019 — Atual (6+ anos)</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Papel</div>
+                        <div class="meta-value">Consultor de Marketing</div>
+                    </div>
+                </div>
+
+                <div class="key-metrics">
+                    <div class="metric-card">
+                        <div class="metric-value">R$100M+</div>
+                        <div class="metric-label">Economia gerada para clientes</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">6+ anos</div>
+                        <div class="metric-label">Parceria de longo prazo</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">B2B</div>
+                        <div class="metric-label">Vendas consultivas complexas</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">Leads</div>
+                        <div class="metric-label">geração de leads qualificados</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Context Section -->
+            <section class="content-section">
+                <div class="section-number">01 — Contexto</div>
+                <h2 class="section-title">O Desafio B2B</h2>
+                
+                <div class="section-content">
+                    <p>
+                        A CMF Energia é uma consultoria especializada em <span class="highlight-text">mercado 
+                        livre de energia</span>, ajudando empresas de médio e grande porte a reduzir custos 
+                        significativos em suas contas de luz através de estratégias de compra no mercado livre. 
+                        O desafio era construir presença digital e estratégia comercial para um modelo B2B 
+                        altamente consultivo e técnico.
+                    </p>
+                    <p>
+                        Diferente de vendas B2C ou transacionais, <span class="highlight-text">vendas 
+                        consultivas em energia</span> exigem ciclos longos, múltiplos stakeholders, educação 
+                        de mercado e construção de autoridade e credibilidade. A parceria de longo prazo foi 
+                        essencial para entender profundamente o mercado, desenvolver estratégias eficazes e 
+                        contribuir para crescimento constante ao longo de mais de 6 anos.
+                    </p>
+                </div>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h3 class="info-card-title">Desafios do Mercado</h3>
+                        <div class="info-card-content">
+                            <p>• Mercado técnico e complexo para público não-especializado</p>
+                            <p>• Ciclo de venda B2B longo e consultivo</p>
+                            <p>• Necessidade de educar mercado sobre benefícios</p>
+                            <p>• Ausência de presença digital estruturada</p>
+                            <p>• Competição com players estabelecidos</p>
+                            <p>• Necessidade de gerar leads qualificados consistentemente</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3 class="info-card-title">Proposta de Valor CMF</h3>
+                        <div class="info-card-content">
+                            <p>• Consultoria especializada em mercado livre de energia</p>
+                            <p>• Redução significativa de custos com energia (até 30%)</p>
+                            <p>• Assessoria completa sem custo para o cliente</p>
+                            <p>• Análise personalizada de viabilidade</p>
+                            <p>• Gestão completa do processo de migração</p>
+                            <p>• Acompanhamento contínuo e otimização</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Strategy Section -->
+            <section class="content-section" id="strategy">
+                <div class="section-number">02 — Estratégia</div>
+                <h2 class="section-title">Marketing B2B Consultivo</h2>
+                
+                <div class="section-content">
+                    <p>
+                        A estratégia foi construída para <span class="highlight-text">educar, engajar e 
+                        converter</span> decisores empresariais em um mercado técnico e complexo, priorizando 
+                        qualidade sobre volume de leads.
+                    </p>
+                </div>
+
+                <div class="strategy-list">
+                    <div class="strategy-item">
+                        <div class="strategy-number">01</div>
+                        <div class="strategy-content">
+                            <h4>Presença Digital & Brand Building</h4>
+                            <p>
+                                Desenvolvimento de site institucional completo, criação de identidade digital 
+                                consistente e estruturação de presença em canais relevantes para B2B (SEO, 
+                                Google Ads). Construção de brand awareness no segmento através de conteúdo de qualidade 
+                                e posicionamento como autoridade em mercado livre de energia. Otimização SEO para 
+                                termos estratégicos relacionados ao setor, garantindo visibilidade orgânica para 
+                                empresas buscando soluções de redução de custos com energia. Realizamos campanhas de Google Search focadas em palavras-chave de alta intenção, como "consultoria mercado livre de energia", "redução custos energia empresas" e "como migrar mercado livre de energia", gerando tráfego qualificado e leads com maior potencial de conversão.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">02</div>
+                        <div class="strategy-content">
+                            <h4>Conteúdo Educativo</h4>
+                            <p>
+                                Criação de estratégia de conteúdo educativo desmistificando mercado livre de 
+                                energia para tomadores de decisão empresariais. Desenvolvimento de materiais 
+                                técnicos mas acessíveis: comunidade no whatsapp, artigos de blog, e-books, cases de sucesso, calculadoras 
+                                de economia e webinars educativos. Foco em responder principais dúvidas e objeções 
+                                do público-alvo, facilitando jornada de decisão e posicionando CMF como parceiro 
+                                confiável e especialista.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">03</div>
+                        <div class="strategy-content">
+                            <h4>Geração de Leads Qualificados</h4>
+                            <p>
+                                Estruturação de estratégias de geração de demanda B2B: campanhas Google Ads 
+                                focadas em termos de alta intenção, landing pages otimizadas para conversão e formulários qualificados 
+                                para filtrar oportunidades reais. Implementação de lead magnets (calculadoras, 
+                                estudos de viabilidade gratuitos) para capturar contatos qualificados e nutrir 
+                                relacionamento até momento de decisão.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">04</div>
+                        <div class="strategy-content">
+                            <h4>Estruturação e Integração Comercial</h4>
+                            <p>
+                                Criação de materiais de apoio comercial: apresentações institucionais, cases 
+                                de sucesso, calculadoras de ROI e propostas padronizadas. Desenvolvimento de 
+                                processo de qualificação de leads para otimizar tempo do time comercial, focando 
+                                em oportunidades com maior potencial de conversão. Implementação de CRM RD Station 
+                                para gestão de pipeline e acompanhamento de oportunidades. Alinhamento constante 
+                                entre marketing e vendas para refinamento de estratégias com base em feedback real.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="strategy-item">
+                        <div class="strategy-number">05</div>
+                        <div class="strategy-content">
+                            <h4>Relacionamento de Longo Prazo</h4>
+                            <p>
+                                Estratégia de nutrição e relacionamento com leads que ainda não estão prontos 
+                                para migração. Email marketing educativo, newsletters com insights do setor e 
+                                acompanhamento periódico de oportunidades. Programas de indicação incentivando 
+                                clientes satisfeitos a recomendar serviços. Presença constante através de conteúdo 
+                                relevante mantendo CMF top-of-mind quando momento de decisão chega. Foco em 
+                                lifetime value, não apenas transação única.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tools & Tech -->
+            <section class="content-section">
+                <div class="section-number">03 — Ferramentas</div>
+                <h2 class="section-title">Stacks Usadas no Projeto</h2>
+                
+                <div class="section-content">
+                    <p>
+                        Plataformas e ferramentas utilizadas ao longo da parceria.
+                    </p>
+                </div>
+
+                <div class="tools-grid">
+                    <div class="tool-item">WordPress</div>
+                    <div class="tool-item">Google Ads</div>
+                    <div class="tool-item">Google Analytics</div>
+                    <div class="tool-item">Google Trends</div>
+                    <div class="tool-item">Search Console</div>
+                    <div class="tool-item">RD Station</div>
+                    <div class="tool-item">SEMrush</div>
+                    <div class="tool-item">Canva</div>
+                    <div class="tool-item">Google Sheets</div>
+                    <div class="tool-item">Comunidade WhatsApp Business</div>
+                </div>
+            </section>
+
+
+            <!-- Results Section -->
+            <section class="content-section" id="results">
+                <div class="section-number">04 — Impacto</div>
+                <h2 class="section-title">Resultados da Parceria</h2>
+                
+                <div class="section-content">
+                    <p>
+                        Mais de 6 anos de parceria gerando <span class="highlight-text">impacto consistente</span> 
+                        na presença digital, geração de leads e crescimento do negócio.
+                    </p>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-stat">R$100M+</div>
+                        <div class="result-label">Economia Gerada</div>
+                        <div class="result-description">
+                            Valor total de economia gerada para clientes empresariais
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">6+ anos</div>
+                        <div class="result-label">Parceria</div>
+                        <div class="result-description">
+                            Relacionamento de longo prazo com crescimento consistente
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">B2B</div>
+                        <div class="result-label">Expertise</div>
+                        <div class="result-description">
+                            Domínio de marketing e vendas consultivas complexas
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Pipeline</div>
+                        <div class="result-label">Qualificado</div>
+                        <div class="result-description">
+                            Geração consistente de leads e oportunidades qualificadas
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Digital</div>
+                        <div class="result-label">Presença</div>
+                        <div class="result-description">
+                            Autoridade e visibilidade no mercado livre de energia
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-stat">Educação</div>
+                        <div class="result-label">De Mercado</div>
+                        <div class="result-description">
+                            Conteúdo educativo facilitando decisão de migração
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Learnings -->
+            <section class="content-section">
+                <div class="section-number">05 — Aprendizados</div>
+                <h2 class="section-title">Lições junto a CMF Energia</h2>
+                
+                <div class="section-content">
+                    <p>
+                        Principais insights de mais de 5 anos atuando em marketing B2B consultivo.
+                    </p>
+                </div>
+
+                <div class="learnings-list">
+                    <div class="learning-item">
+                        Marketing B2B consultivo é jogo de longo prazo. Ciclos de venda são longos, mas 
+                        relacionamentos bem construídos geram lifetime value significativo. Paciência e 
+                        consistência são fundamentais.
+                    </div>
+                    <div class="learning-item">
+                        Em mercados técnicos, educação é marketing. Conteúdo educativo de qualidade não 
+                        apenas gera leads, mas qualifica audiência, reduz objeções e encurta ciclo de 
+                        decisão ao preparar prospects antes do contato comercial.
+                    </div>
+                    <div class="learning-item">
+                        Qualidade > quantidade em leads B2B. Um lead altamente qualificado vale mais que 
+                        100 leads desqualificados. Investir em qualificação e filtros economiza tempo do time comercial 
+                        e aumenta taxa de conversão significativamente.
+                    </div>
+                    <div class="learning-item">
+                        Alinhamento marketing-vendas é crítico. Feedback constante do comercial sobre 
+                        qualidade de leads e objeções comuns permite refinamento contínuo de estratégias 
+                        e materiais. Marketing e vendas devem trabalhar como uma máquina integrada.
+                    </div>
+                    <div class="learning-item">
+                        Parcerias de longo prazo permitem entendimento profundo do negócio e mercado. 
+                        Após 6+ anos, conheço intimamente desafios, oportunidades e nuances do setor de 
+                        energia. Esse conhecimento acumulado gera estratégias cada vez mais eficazes.
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="cta-section">
+                <h2 class="cta-title">Precisa de marketing B2B?</h2>
+                <p class="cta-description">
+                    Com mais de 5 anos de experiência em vendas consultivas complexas, posso ajudar 
+                    sua empresa a construir presença digital, gerar leads qualificados e estruturar 
+                    marketing que realmente contribui para crescimento da empresa.
+                </p>
+                <div>
+                    <a href="https://wa.me/5511994077946" class="btn btn-primary">Iniciar Conversa</a>
+                    <a href="index.html" class="btn btn-secondary">Ver Outros Cases</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-text">
+                    © 2026 Pedro França. Todos os direitos reservados.
+                </div>
+                <div class="footer-links">
+                    <a href="index.html" class="footer-link">Voltar ao Portfólio</a>
+                    <a href="#overview" class="footer-link">Overview</a>
+                    <a href="#strategy" class="footer-link">Estratégia</a>
+                    <a href="#results" class="footer-link">Resultados</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+
+        let mouseX = 0, mouseY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+        });
+
+        function animateFollower() {
+            const distX = mouseX - followerX;
+            const distY = mouseY - followerY;
+            
+            followerX += distX * 0.1;
+            followerY += distY * 0.1;
+            
+            follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px)`;
+            
+            requestAnimationFrame(animateFollower);
+        }
+
+        animateFollower();
+
+        // Hover effects for interactive elements
+        const interactiveElements = document.querySelectorAll('.btn, a, .metric-card, .info-card, .strategy-item, .result-item, .tool-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(1.5)`;
+                follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px) scale(1.5)`;
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(1)`;
+                follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px) scale(1)`;
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Scroll reveal animations
+        const contentSections = document.querySelectorAll('.content-section');
+
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            
+            contentSections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const revealPoint = 100;
+                
+                if (sectionTop < windowHeight - revealPoint) {
+                    section.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial check
+
+        // Update active nav on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.style.color = '';
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.style.color = 'var(--primary)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
